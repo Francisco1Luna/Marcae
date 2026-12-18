@@ -37,10 +37,15 @@ create table aula (
     local varchar(100) not null ,
     formato_aula varchar(25) not null
     check (formato_aula in ('PRESENCIAL','ONLINE')),
+    status_aula varchar(50) not null
+    default 'AGUARDANDO_PAGAMENTO'
+    check (status_aula in ('AGUARDANDO_PAGAMENTO','AULA_REALIZADA','AULA_CANCELADA','AULA_MARCADA')) ,
     duracao_aula decimal(10,2) not null ,
     professor_id bigint not null ,
     aluno_id bigint not null ,
     foreign key (professor_id) references professor(id) ,
     foreign key (aluno_id) references aluno(id)
 );
+
+
 
