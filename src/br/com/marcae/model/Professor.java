@@ -1,6 +1,11 @@
 package br.com.marcae.model;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class Professor {
 
@@ -9,17 +14,16 @@ public class Professor {
     private String contato;
     private String chavePix;
     private BigDecimal valorHora;
+    private List<DisponibilidadeSemanal> disponibilidades = new ArrayList<>();
 
-    public Professor(Long id, String nome, String contato, String chavePix, BigDecimal valorHora) {
-        this.id = id;
+    public Professor(String nome, String contato, String chavePix, BigDecimal valorHora) {
         atualizarNome(nome);
         atualizarContato(contato);
-        atualizarContato(chavePix);
         atualizarChavePix(chavePix);
         atualizarValorHoraAula(valorHora);
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -37,6 +41,10 @@ public class Professor {
 
     public BigDecimal getValorHora() {
         return valorHora;
+    }
+
+    public List<DisponibilidadeSemanal> getDisponibilidades() {
+        return Collections.unmodifiableList(this.disponibilidades);
     }
 
     public void atualizarNome(String novoNome) {
@@ -60,11 +68,32 @@ public class Professor {
         this.chavePix = novaChavePix.trim();
     }
 
-
     public void atualizarValorHoraAula(BigDecimal novoValor) {
         if (novoValor == null || novoValor.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("O valor da hora deve ser maior que zero.");
         }
         this.valorHora = novoValor;
+    }
+
+    public void adicionarDisponibilidade(DayOfWeek dia, LocalTime inicio, LocalTime fim) {
+        DisponibilidadeSemanal novaDisponibilidade = new DisponibilidadeSemanal(this, dia, inicio, fim);
+        for (DisponibilidadeSemanal existente : this.disponibilidades) {
+            if (existente.sobrepoe(novaDisponibilidade)) {
+                throw new IllegalStateException("Já existe uma disponibilidade nesse horário.");
+            }
+        }
+        disponibilidades.add(novaDisponibilidade);
+    }
+
+    public void removerDisponibilidade(DayOfWeek dia, LocalTime inicio, LocalTime fim) {
+        boolean removeu = this.disponibilidades.removeIf(existente ->
+                existente.getDiaSemana().equals(dia)
+                && existente.getHoraInicio().equals(inicio)
+                && existente.getHoraFim().equals(fim)
+        );
+
+        if (!removeu) {
+            throw new IllegalArgumentException("A disponibilidade não existe com esses parâmetros.");
+        }
     }
 }

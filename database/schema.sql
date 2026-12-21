@@ -47,5 +47,31 @@ create table aula (
     foreign key (aluno_id) references aluno(id)
 );
 
+alter table pagamento
+add column idempotency_key varchar(100) unique ,
+add column psp_payment_id varchar(100) unique ;
+
+create table webhook_evento (
+    id bigint auto_increment primary key ,
+    event_id_externo varchar(100) not null unique ,
+    payload_bruto text not null ,
+    status_evento varchar(100) not null
+    default 'RECEBIDO'
+    check (status_evento in ('RECEBIDO','ERRO','PROCESSADO')) ,
+    recebido_em datetime not null
+);
+
+create table disponibilidade_semanal (
+    id bigint auto_increment not null primary key ,
+    dia_semana varchar(20) not null
+    check (dia_semana in ('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY')) ,
+    hora_inicio time not null ,
+    hora_fim time not null,
+    ativo boolean not null default true ,
+    disponibilidade_professor bigint not null ,
+    foreign key (disponibilidade_professor) references professor(id) ,
+    constraint disponibilidade_horario
+    check (hora_fim > hora_inicio)
+);
 
 

@@ -4,13 +4,15 @@ public class Aluno {
 
     private Long id;
     private String nome;
-    private String nomeResposanvel;
+    private String nomeResponsavel;
     private String contatoResponsavel;
     private String serie;
 
-    public Aluno(Long id, String nome, String nomeResposanvel, String contatoResponsavel, String serie) {
-        this.id = id;
-
+    public Aluno(String nome, String nomeResponsavel, String contatoResponsavel, String serie) {
+        atualizarNome(nome);
+        atualizarNomeResponsavel(nomeResponsavel);
+        atualizarContatoResponsavel(contatoResponsavel);
+        atualizarSerie(serie);
     }
 
     public Long getId() {
@@ -21,8 +23,8 @@ public class Aluno {
         return nome;
     }
 
-    public String getResposanvel() {
-        return nomeResposanvel;
+    public String getNomeResposanvel() {
+        return nomeResponsavel;
     }
 
     public String getContatoResponsavel() {
@@ -44,7 +46,7 @@ public class Aluno {
         if (novoNome == null || novoNome.isBlank()) {
             throw new IllegalArgumentException("O novo nome não deve ser vazio.");
         }
-        this.nomeResposanvel = novoNome.trim();
+        this.nomeResponsavel = novoNome.trim();
     }
 
     public void atualizarContatoResponsavel(String novoContato) {
